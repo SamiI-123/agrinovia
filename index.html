@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Drone Crop Monitoring</title>
+  <link rel="stylesheet" href="index.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body>
+
+  <section id="auth-container">
+    <div class="auth-form-container">
+      <form id="register-form">
+        <h2>Create Your Account</h2>
+        <p>Join our platform to start drone base crop monitoring your crops with sami.</p>
+        <div class="form-group">
+          <label for="name-input">Full Name</label>
+          <input type="text" id="name-input" required>
+        </div>
+        <div class="form-group">
+          <label for="email-input">Email Address</label>
+          <input type="email" id="email-input" required>
+        </div>
+        <div class="form-group">
+          <label for="password-input">Password</label>
+          <input type="password" id="password-input" required>
+        </div>
+        <div class="form-group">
+            <label for="role-select">Select Your Role</label>
+            <select id="role-select" required>
+                <option value="farmer">Farmer</option>
+                <option value="cooperative">Cooperative/Government</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Register</button>
+      </form>
+    </div>
+  </section>
+
+  <main id="main-content" style="display: none;">
+    <header>
+      <div class="header-content">
+        <h1>&#x1F6F0;&#xFE0F; Drone base Crop Monitoring</h1>
+        <p>Upload drone imagery to receive AI-powered farm analysis and recommendations.</p>
+      </div>
+       <div id="user-info" style="display: none;">
+        <span id="user-name"></span>
+        <button id="logout-btn" class="btn btn-secondary">Logout</button>
+      </div>
+    </header>
+
+    <section class="media-capture">
+      <div class="video-container" id="video-container" style="display: none;">
+        <video id="video-element" autoplay playsinline></video>
+        <button id="back-btn" class="btn btn-back" aria-label="Go back">
+          <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="#FFFFFF"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </button>
+        <button id="capture-btn" class="btn" aria-label="Capture photo">
+          <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="#FFFFFF"><path d="M0 0h24v24H0V0z" fill="none"/><circle cx="12" cy="12" r="3.2"/><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
+          <span>Capture</span>
+        </button>
+      </div>
+      <div class="preview-container" id="preview-container" style="display: none;">
+        <img id="image-preview" src="" alt="Image preview of a plant">
+        <video id="video-preview" controls loop muted style="display: none;"></video>
+        <button id="clear-btn" class="btn btn-secondary" aria-label="Clear image">
+          <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="#FFFFFF"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <section class="controls">
+       <div class="location-input-container">
+        <label for="location-input">Farm Location</label>
+        <input type="text" id="location-input" placeholder="Enter city or zip code">
+      </div>
+      <div id="input-options">
+        <label for="file-input" class="btn" role="button" aria-label="Upload an image file">
+            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="#FFFFFF"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M9 16h6v-6h4l-7-7-7 7h4v6zm-4 2h14v2H5v-2z"/></svg>
+            <span>Upload Media</span>
+        </label>
+        <input type="file" id="file-input" accept="image/*,video/*" style="display: none;">
+        <button id="camera-btn" class="btn" aria-label="Use camera to take a photo">
+            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="#FFFFFF"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M20 4h-3.17L15 2H9L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h4.05l1.83-2h4.24l1.83 2H20v12zM12 7c-2.76 0-5 2.24-5-5s2.24 5 5-5 5 2.24 5-5-2.24-5-5-5z"/></svg>
+            <span>Use Camera</span>
+        </button>
+      </div>
+      <button id="diagnose-btn" class="btn btn-primary" disabled>
+        Analyze Field
+      </button>
+    </section>
+
+    <section id="results-container">
+      <div id="loader" class="loader" style="display: none;"></div>
+      <div id="results-content"></div>
+      <div id="error-message" class="error"></div>
+    </section>
+  </main>
+
+  <section id="cooperative-dashboard" style="display: none;">
+      <header>
+          <div class="header-content">
+            <h1>&#x1F3DB;&#xFE0F; Cooperative Dashboard</h1>
+            <p>Monitor regional farm data, disease outbreaks, and drone operations.</p>
+          </div>
+          <!-- User info is shared, will be controlled from JS -->
+      </header>
+      <div class="dashboard-grid">
+          <div class="dashboard-section">
+              <h3>Regional Overview</h3>
+              <div class="summary-cards">
+                  <div class="summary-card">
+                      <h4>Farms Monitored</h4>
+                      <span class="summary-value">1,204</span>
+                  </div>
+                  <div class="summary-card">
+                      <h4>Active Disease Alerts</h4>
+                      <span class="summary-value alert">87</span>
+                  </div>
+                  <div class="summary-card">
+                      <h4>Drones Deployed</h4>
+                      <span class="summary-value">215</span>
+                  </div>
+              </div>
+          </div>
+           <div class="dashboard-section">
+              <h3>Recent Imagery & Data Collection</h3>
+              <div id="data-collection-gallery" class="gallery-grid">
+                  <!-- JS will populate this -->
+              </div>
+          </div>
+          <div class="dashboard-section">
+              <h3>Disease Outbreak Map</h3>
+              <div id="map"></div>
+          </div>
+          <div class="dashboard-section dashboard-actions">
+              <div class="action-card">
+                  <h4>Generate Reports</h4>
+                  <p>Export aggregated data for analysis.</p>
+                  <button class="btn">Export PDF</button>
+              </div>
+              <div class="action-card">
+                  <h4>Manage Drone Rentals</h4>
+                  <p>View drone status and rental requests.</p>
+                  <button class="btn">View Fleet</button>
+              </div>
+          </div>
+      </div>
+  </section>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "@google/genai": "https://esm.sh/@google/genai@^0.7.0"
+      }
+    }
+  </script>
+  <script type="module" src="index.tsx"></script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>

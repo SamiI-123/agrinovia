@@ -1,0 +1,8 @@
+{
+  "name": "Copy of Copy of Plant Disease Identifier by sami",
+  "description": "prepared by sami \nIdentify plant diseases from images using AI.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "prompt": ""
+}
